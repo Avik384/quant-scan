@@ -68,19 +68,24 @@ re-entering the formula.
 | `ret_12m_pct` | Change over the last 252 trading days, in per cent. |
 | `momentum_pct` | Where that return ranks in the universe, 0 to 100. 99 means only about two names did better. |
 | `vol60_pct` | Annualised volatility of the last 60 daily returns, in per cent. |
-| `vol_pct` | Where that volatility ranks in the universe. High means jumpier than most. |
+| `vol_pct` | Where that volatility ranks against the stock's own last three years of 60-day volatility. 95 means it is jumpier now than it usually is, for that stock. |
 | `verdict` | ACCUMULATE, HOLD, REDUCE or AVOID. |
-| `risk_flag` | `HIGH_VOL` if volatility is in the top tenth, `THIN` if less than 5 crore trades per day, `NONE` if neither. |
+| `risk_flag` | `LOW`, `MEDIUM` or `HIGH`, from where the 60-day volatility sits in the stock's own three-year history: below the 50th percentile is LOW, below the 85th is MEDIUM, above that is HIGH. |
 | `adv_20d_cr` | Average value traded per day over 20 sessions, in rupees crore. Read this before sizing any position in a mid cap. |
 | `rule_fired` | The exact rule that produced the verdict, in words. |
 
 ### The verdict rules
 
-Let `above` mean the price is above its 200-day average.
+Let `above` mean the price is above its 200-day average, and `vol_pct` the
+volatility percentile against the stock's own history.
 
-- `above` and `momentum_pct >= 80` gives **ACCUMULATE**
-- `above` otherwise gives **HOLD**
-- not `above` and `momentum_pct <= 30` gives **AVOID**
+- `above`, `momentum_pct >= 70` and `vol_pct < 80` gives **ACCUMULATE**
+- `above` and `momentum_pct >= 70` but `vol_pct >= 80` gives **HOLD** (the trend is
+  strong but the stock is more jumpy than usual, so the position is too big for
+  its risk)
+- `above` with momentum between 30 and 70 gives **HOLD**
+- `above` with momentum below 30 gives **HOLD**
+- not `above` and `momentum_pct < 30` gives **AVOID**
 - not `above` otherwise gives **REDUCE**
 
 The thresholds are at the top of `scan.py` in the CONFIG block. Change them
@@ -95,7 +100,7 @@ year ago is skipped and listed in the run log with its reason.
 | --- | --- |
 | `scan.py` | The whole scan. Flat script, CONFIG block at the top, no dependencies beyond the three below. |
 | `requirements.txt` | The three packages, pinned. |
-| `.github/workflows/scan.yml` | The schedule, the button, and the commit step. |
+| `.github/workflows/main.yml` | The schedule, the button, and the commit step. |
 
 ## 7. Limits worth knowing
 
